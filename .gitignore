@@ -1,0 +1,61 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+CurBench/.venv311/
+
+# Packaging
+*.egg-info/
+build/
+dist/
+pip-wheel-metadata/
+
+# Logs / temp
+*.log
+*.tmp
+*.swp
+
+# Local experiment outputs
+runs/
+review_snapshots/
+tag_entropy/
+
+# Datasets and processed artifacts
+data/
+CurBench/data/
+
+# Large model / array artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.hdf5
+*.npz
+*.npy
+
+# Large media artifacts
+*.mov
+*.mp4
+*.zip
+*.tar
+*.tar.gz
+*.gz
+
+# Keep source + docs
+!CurBench/docs/**/*.md

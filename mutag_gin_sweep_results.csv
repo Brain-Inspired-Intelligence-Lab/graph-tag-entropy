@@ -1,0 +1,9 @@
+config,seed,final_test_acc,num_epochs,curriculum_start,curriculum_full_epoch,curriculum_power,batch_size,lr,weight_decay,scheduler,cosine_eta_min
+cfg_default,666,0.7895,200,0.2,200,2.0,50,0.001,0.0,constant,
+cfg_default,888,0.7368,200,0.2,200,2.0,50,0.001,0.0,constant,
+cfg_cosine_mild,666,0.8421,200,0.2,150,1.5,32,0.0008,0.0005,cosine,1e-5
+cfg_cosine_mild,888,0.7368,200,0.2,150,1.5,32,0.0008,0.0005,cosine,1e-5
+cfg_cosine_strongreg,666,0.7895,200,0.25,140,1.5,16,0.0006,0.001,cosine,1e-5
+cfg_cosine_strongreg,888,0.7895,200,0.25,140,1.5,16,0.0006,0.001,cosine,1e-5
+cfg_constant_smallbatch,666,0.7895,200,0.2,180,2.0,16,0.0008,0.0005,constant,
+cfg_constant_smallbatch,888,0.7368,200,0.2,180,2.0,16,0.0008,0.0005,constant,

@@ -1,0 +1,14 @@
+pillow
+transformers
+datasets
+evaluate
+einops
+ogb
+timm
+
+torch
+torchvision
+torchaudio
+torch_geometric
+torchmetrics
+matplotlib
