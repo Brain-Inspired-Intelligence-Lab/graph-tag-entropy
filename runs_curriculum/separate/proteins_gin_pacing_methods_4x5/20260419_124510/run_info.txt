@@ -1,7 +1,0 @@
-run_id=20260419_124510
-run_dir=/mnt/46A4D2B5A4D2A729/curbench/runs_curriculum/separate/proteins_gin_pacing_methods_4x5/20260419_124510
-dataset=proteins
-backbone=gin
-seeds=42,666,777,888,999
-configs=root,linear,step,exponential
-total_runs=20

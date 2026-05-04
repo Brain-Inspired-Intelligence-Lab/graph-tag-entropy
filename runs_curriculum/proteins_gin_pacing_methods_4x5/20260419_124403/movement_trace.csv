@@ -1,5 +1,0 @@
-config,seed,epoch,competence,pool_size,data_size,pool_fraction,curriculum_start,curriculum_full_epoch,curriculum_power,curriculum_schedule,curriculum_mode
-root,42,1,0.21166010488516726,189,890,0.21235955056179776,0.2,200,2.0,root,normal
-root,42,2,0.2227105745132009,199,890,0.22359550561797753,0.2,200,2.0,root,normal
-root,42,3,0.23323807579381203,208,890,0.23370786516853934,0.2,200,2.0,root,normal
-root,42,4,0.2433105012119288,217,890,0.24382022471910111,0.2,200,2.0,root,normal

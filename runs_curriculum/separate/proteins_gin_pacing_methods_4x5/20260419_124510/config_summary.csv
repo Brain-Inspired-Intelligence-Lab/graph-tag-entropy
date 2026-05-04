@@ -1,5 +1,0 @@
-config,mean_test_acc,std_test_acc,num_seeds,curriculum_schedule,curriculum_start,curriculum_full_epoch,curriculum_power,num_epochs
-root,0.7786,0.0263,5,root,0.2,200,2.0,200
-linear,0.7500,0.0442,5,linear,0.2,200,2.0,200
-step,0.7482,0.0231,5,step,0.2,200,2.0,200
-exponential,0.7339,0.0604,5,exponential,0.2,200,2.0,200

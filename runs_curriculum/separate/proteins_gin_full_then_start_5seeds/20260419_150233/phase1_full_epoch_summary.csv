@@ -1,6 +1,0 @@
-curriculum_full_epoch,mean_test_acc,std_test_acc,num_seeds,num_epochs,curriculum_schedule,curriculum_power,curriculum_start
-200,0.7786,0.0263,5,200,root,2.0,0.2
-80,0.7732,0.0387,5,200,root,2.0,0.2
-120,0.7661,0.0271,5,200,root,2.0,0.2
-160,0.7571,0.0359,5,200,root,2.0,0.2
-180,0.7411,0.0379,5,200,root,2.0,0.2

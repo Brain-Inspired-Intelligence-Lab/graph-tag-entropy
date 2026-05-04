@@ -1,6 +1,0 @@
-seed,final_test_acc,config,num_epochs,curriculum_start,curriculum_full_epoch,curriculum_power,batch_size,lr,weight_decay,scheduler,dataset,backbone,difficulty_column,artifacts_root
-42,0.7946,cfg_const_low_lr,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
-666,0.7500,cfg_const_low_lr,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
-777,0.6786,cfg_const_low_lr,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
-888,0.7589,cfg_const_low_lr,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
-999,0.7946,cfg_const_low_lr,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs

@@ -3,6 +3,7 @@
 Thumbs.db
 .vscode/
 .idea/
+.codex
 
 # Python
 __pycache__/
@@ -36,10 +37,10 @@ pip-wheel-metadata/
 /monitor_runs.py
 
 # Local experiment outputs
-runs/**
-!runs/
-!runs/**/
-!runs/**/*.csv
+runs/
+runs_curriculum/
+runs_hparam/
+runs_separate/
 review_snapshots/
 tag_entropy/
 
@@ -68,6 +69,10 @@ CurBench/data/
 # Keep source + docs
 !CurBench/docs/**/*.md
 
-# Keep result tables trackable even when broad patterns are added later.
-!*.csv
-!**/*.csv
+# CSV policy for double-blind submission:
+# ignore all CSVs except the four dataset difficulty files.
+*.csv
+!CurBench/MUTAG_difficulty.csv
+!CurBench/NCI1_difficulty.csv
+!CurBench/PROTEINS_difficulty.csv
+!CurBench/ogbg_molhiv_difficulty.csv

@@ -1,7 +1,0 @@
-run_id=20260422_083839
-run_dir=/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839
-artifacts_root=/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
-config_name=cfg_const_low_lr
-source_summary=runs_hparam/separate/proteins_gin/20260419_230910/summary.csv
-source_rank=2
-selection_note=tie_on_mean_with_cfg_const_small_batch; using row-2 sorted order

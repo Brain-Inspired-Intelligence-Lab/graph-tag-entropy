@@ -1,7 +1,0 @@
-config,mean_test_acc,std_test_acc,num_seeds,num_epochs,curriculum_start,curriculum_full_epoch,curriculum_power,batch_size,lr,weight_decay,scheduler,cosine_eta_min,warmup_epochs
-cfg_default,0.7786,0.0263,5,200,0.2,200,2.0,50,0.01,0.0,constant,,
-cfg_const_low_lr,0.7554,0.0475,5,220,0.2,200,2.0,50,0.005,0.0001,constant,,
-cfg_const_small_batch,0.7554,0.0319,5,220,0.2,180,2.0,32,0.005,0.0003,constant,,
-cfg_cosine_mild,0.7518,0.0453,5,240,0.2,180,1.5,32,0.004,0.0003,cosine,1e-5,10
-cfg_cosine_lower_lr,0.7321,0.0446,5,260,0.2,180,1.5,32,0.003,0.0005,cosine,1e-6,15
-cfg_curriculum_slow,0.7089,0.0431,5,240,0.15,220,1.5,32,0.004,0.0003,cosine,1e-6,15

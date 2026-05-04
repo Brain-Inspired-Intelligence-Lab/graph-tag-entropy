@@ -1,2 +1,0 @@
-config,mean_test_acc,std_test_acc,num_seeds,num_epochs,curriculum_start,curriculum_full_epoch,curriculum_power,batch_size,lr,weight_decay,scheduler,dataset,backbone,difficulty_column,artifacts_root
-cfg_const_low_lr,0.7553,0.0475,5,220,0.2,200,2.0,50,0.005,0.0001,constant,proteins,gin,tag_entropy_norm,/mnt/46A4D2B5A4D2A729/curbench/runs_hparam/separate/proteins_gin_second_best_full_training/20260422_083839/runs
