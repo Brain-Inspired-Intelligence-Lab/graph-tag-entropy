@@ -1,0 +1,7 @@
+config,mean_test_acc,std_test_acc,num_seeds,num_epochs,curriculum_start,curriculum_full_epoch,curriculum_power,batch_size,lr,weight_decay,scheduler,cosine_eta_min,warmup_epochs
+p2_constant_smallbatch_base,0.8526,0.0865,5,220,0.2,180,2.0,16,0.0008,0.0005,constant,,
+p2_cosine_base,0.8421,0.0985,5,220,0.2,150,1.5,32,0.0008,0.0005,cosine,1e-5,10
+p2_cosine_lowwd,0.8421,0.0832,5,220,0.2,160,1.5,32,0.0008,0.0003,cosine,1e-6,15
+p2_constant_smallbatch_lowwd,0.8105,0.0471,5,220,0.18,190,2.0,16,0.0008,0.0003,constant,,
+p2_cosine_lowerlr,0.7895,0.0645,5,220,0.2,170,1.4,32,0.0007,0.0003,cosine,1e-6,20
+p2_constant_midbatch,0.7895,0.0832,5,220,0.2,180,2.0,24,0.00085,0.0003,constant,,

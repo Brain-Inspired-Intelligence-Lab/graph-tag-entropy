@@ -1,0 +1,7 @@
+run_id=20260417_221205
+run_dir=/mnt/46A4D2B5A4D2A729/curbench/runs_curriculum/proteins_gin_movement_5x5/20260417_221205
+dataset=proteins
+backbone=gin
+seeds=42,666,777,888,999
+configs=s0.10_f120,s0.15_f160,s0.20_f200,s0.25_f240,s0.30_f280
+total_runs=25

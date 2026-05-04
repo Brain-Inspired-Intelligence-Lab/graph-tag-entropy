@@ -34,12 +34,14 @@ class GraphClassifier():
         self.metric, self.metric_name = get_metric(data_name)
 
         self.batch_size = int(os.getenv('CURBENCH_BATCH_SIZE', '50'))
+        self.num_workers = int(os.getenv('CURBENCH_NUM_WORKERS', '4'))
+        self.pin_memory = os.getenv('CURBENCH_PIN_MEMORY', '1').lower() in ('1', 'true', 'yes', 'on')
         self.train_loader = pyg.loader.DataLoader(
-            train_dataset, batch_size=self.batch_size, shuffle=True, pin_memory=True, num_workers=4)
+            train_dataset, batch_size=self.batch_size, shuffle=True, pin_memory=self.pin_memory, num_workers=self.num_workers)
         self.valid_loader = pyg.loader.DataLoader(
-            valid_dataset, batch_size=self.batch_size, shuffle=False, pin_memory=True, num_workers=4)
+            valid_dataset, batch_size=self.batch_size, shuffle=False, pin_memory=self.pin_memory, num_workers=self.num_workers)
         self.test_loader = pyg.loader.DataLoader(
-            test_dataset, batch_size=self.batch_size, shuffle=False, pin_memory=True, num_workers=4)
+            test_dataset, batch_size=self.batch_size, shuffle=False, pin_memory=self.pin_memory, num_workers=self.num_workers)
 
         self.data_prepare(self.train_loader)                            # curriculum part
 
@@ -91,8 +93,8 @@ class GraphClassifier():
         os.makedirs(os.path.join(self.log_dir, self.cm_dir), exist_ok=True)
         self.logger = get_logger(os.path.join(self.log_dir, 'train.log'), algorithm_name)
         self.logger.info(
-            'Run Config | algorithm=%s | data=%s | net=%s | epochs=%d | seed=%d | batch_size=%d'
-            % (algorithm_name, data_name, net_name, num_epochs, random_seed, self.batch_size)
+            'Run Config | algorithm=%s | data=%s | net=%s | epochs=%d | seed=%d | batch_size=%d | num_workers=%d | pin_memory=%s'
+            % (algorithm_name, data_name, net_name, num_epochs, random_seed, self.batch_size, self.num_workers, str(self.pin_memory))
         )
         self.logger.info(
             'Optimizer   | lr=%.8f | weight_decay=%.8f | scheduler=%s | cosine_eta_min=%.8f | warmup_epochs=%d'

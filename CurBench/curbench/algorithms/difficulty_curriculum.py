@@ -10,7 +10,8 @@ from .base import BaseTrainer, BaseCL
 class DifficultyCurriculum(BaseCL):
     def __init__(self, difficulty_csv, difficulty_column,
                  normalize_difficulty, curriculum_mode,
-                 curriculum_start, curriculum_full_epoch, curriculum_power):
+                 curriculum_start, curriculum_full_epoch, curriculum_power,
+                 curriculum_schedule='root'):
         super(DifficultyCurriculum, self).__init__()
 
         self.name = 'difficulty_curriculum'
@@ -23,6 +24,11 @@ class DifficultyCurriculum(BaseCL):
         self.curriculum_start = curriculum_start
         self.curriculum_full_epoch = curriculum_full_epoch
         self.curriculum_power = curriculum_power
+        self.curriculum_schedule = curriculum_schedule
+
+        self.trace_csv = os.environ.get('CURBENCH_CURRICULUM_TRACE_CSV', '')
+        self.trace_config = os.environ.get('CURBENCH_TRACE_CONFIG', '')
+        self.trace_seed = os.environ.get('CURBENCH_TRACE_SEED', '')
 
 
     def data_prepare(self, loader, **kwargs):
@@ -31,7 +37,6 @@ class DifficultyCurriculum(BaseCL):
         difficulty_by_index = self._load_difficulty_map(
             self.difficulty_csv,
             self.difficulty_column,
-            self.normalize_difficulty,
         )
 
         difficulties = []
@@ -51,6 +56,19 @@ class DifficultyCurriculum(BaseCL):
                 + 'Missing graph_index examples: ' + str(preview)
             )
 
+        if self.normalize_difficulty and len(difficulties) > 0:
+            values = [score for _, score in difficulties]
+            min_v = min(values)
+            max_v = max(values)
+            denom = max_v - min_v
+            if denom == 0:
+                difficulties = [(idx, 0.0) for idx, _ in difficulties]
+            else:
+                difficulties = [
+                    (idx, (score - min_v) / denom)
+                    for idx, score in difficulties
+                ]
+
         reverse = self.curriculum_mode == 'anti'
         difficulties.sort(key=lambda x: x[1], reverse=reverse)
         self.sorted_indices = [idx for idx, _ in difficulties]
@@ -62,6 +80,7 @@ class DifficultyCurriculum(BaseCL):
         competence = self._competence(self.epoch)
         pool_size = max(self.batch_size, int(math.ceil(competence * self.data_size)))
         pool_indices = self.sorted_indices[:pool_size]
+        self._trace_curriculum(competence, pool_size)
         curriculum_dataset = Subset(self.dataset, pool_indices)
         return self._dataloader(curriculum_dataset, shuffle=True)
 
@@ -70,7 +89,7 @@ class DifficultyCurriculum(BaseCL):
         return torch.mean(self.criterion(outputs, labels))
 
 
-    def _load_difficulty_map(self, difficulty_csv, difficulty_column, normalize):
+    def _load_difficulty_map(self, difficulty_csv, difficulty_column):
         if difficulty_csv == '':
             raise ValueError('difficulty_csv is required for DifficultyCurriculum')
         if not os.path.exists(difficulty_csv):
@@ -90,19 +109,8 @@ class DifficultyCurriculum(BaseCL):
                 raw_scores.append((graph_index, score))
 
         difficulty_by_index = {}
-        if normalize and len(raw_scores) > 0:
-            values = [v for _, v in raw_scores]
-            min_v = min(values)
-            max_v = max(values)
-            denom = max_v - min_v
-            for graph_index, score in raw_scores:
-                if denom == 0:
-                    difficulty_by_index[graph_index] = 0.0
-                else:
-                    difficulty_by_index[graph_index] = (score - min_v) / denom
-        else:
-            for graph_index, score in raw_scores:
-                difficulty_by_index[graph_index] = score
+        for graph_index, score in raw_scores:
+            difficulty_by_index[graph_index] = score
 
         return difficulty_by_index
 
@@ -110,10 +118,68 @@ class DifficultyCurriculum(BaseCL):
     def _competence(self, epoch):
         if self.curriculum_full_epoch <= 0:
             return 1.0
+
         progress = min(max(epoch / float(self.curriculum_full_epoch), 0.0), 1.0)
-        start_term = self.curriculum_start ** self.curriculum_power
-        competence = (progress * (1.0 - start_term) + start_term) ** (1.0 / self.curriculum_power)
+
+        if self.curriculum_schedule == 'linear':
+            competence = self.curriculum_start + (1.0 - self.curriculum_start) * progress
+        elif self.curriculum_schedule == 'step':
+            stages = 4
+            stage = min(int(progress * stages), stages - 1)
+            competence = self.curriculum_start + (1.0 - self.curriculum_start) * (stage / float(stages - 1))
+        elif self.curriculum_schedule == 'exponential':
+            if self.curriculum_start <= 0.0:
+                competence = progress
+            else:
+                competence = self.curriculum_start * ((1.0 / self.curriculum_start) ** progress)
+        else:
+            start_term = self.curriculum_start ** self.curriculum_power
+            competence = (progress * (1.0 - start_term) + start_term) ** (1.0 / self.curriculum_power)
+
         return min(max(competence, self.curriculum_start), 1.0)
+
+
+    def _trace_curriculum(self, competence, pool_size):
+        if self.trace_csv == '':
+            return
+
+        write_header = not os.path.exists(self.trace_csv)
+        with open(self.trace_csv, 'a', newline='') as f:
+            writer = csv.DictWriter(
+                f,
+                fieldnames=[
+                    'config',
+                    'seed',
+                    'epoch',
+                    'competence',
+                    'pool_size',
+                    'data_size',
+                    'pool_fraction',
+                    'curriculum_start',
+                    'curriculum_full_epoch',
+                    'curriculum_power',
+                    'curriculum_schedule',
+                    'curriculum_mode',
+                ],
+            )
+            if write_header:
+                writer.writeheader()
+            writer.writerow(
+                {
+                    'config': self.trace_config,
+                    'seed': self.trace_seed,
+                    'epoch': self.epoch,
+                    'competence': float(competence),
+                    'pool_size': int(pool_size),
+                    'data_size': int(self.data_size),
+                    'pool_fraction': float(pool_size) / float(self.data_size),
+                    'curriculum_start': self.curriculum_start,
+                    'curriculum_full_epoch': self.curriculum_full_epoch,
+                    'curriculum_power': self.curriculum_power,
+                    'curriculum_schedule': self.curriculum_schedule,
+                    'curriculum_mode': self.curriculum_mode,
+                }
+            )
 
 
 class DifficultyCurriculumTrainer(BaseTrainer):
@@ -121,13 +187,13 @@ class DifficultyCurriculumTrainer(BaseTrainer):
                  difficulty_csv, difficulty_column,
                  normalize_difficulty, curriculum_mode,
                  curriculum_start, curriculum_full_epoch, curriculum_power,
-                 difficulty_folder_override=None):
+                 curriculum_schedule='root'):
 
         difficulty_folder = difficulty_column
         if difficulty_folder.endswith('_norm'):
             difficulty_folder = difficulty_folder[:-5]
         os.environ['CURBENCH_DIFFICULTY_COLUMN'] = difficulty_column
-        os.environ['CURBENCH_DIFFICULTY_FOLDER'] = difficulty_folder_override if difficulty_folder_override else difficulty_folder
+        os.environ['CURBENCH_DIFFICULTY_FOLDER'] = difficulty_folder
         os.environ['CURBENCH_DATASET_FOLDER'] = data_name.split('-')[0]
 
         cl = DifficultyCurriculum(
@@ -138,6 +204,7 @@ class DifficultyCurriculumTrainer(BaseTrainer):
             curriculum_start=curriculum_start,
             curriculum_full_epoch=curriculum_full_epoch,
             curriculum_power=curriculum_power,
+            curriculum_schedule=curriculum_schedule,
         )
 
         super(DifficultyCurriculumTrainer, self).__init__(

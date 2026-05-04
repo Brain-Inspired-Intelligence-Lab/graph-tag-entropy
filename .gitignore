@@ -27,11 +27,19 @@ pip-wheel-metadata/
 
 # Logs / temp
 *.log
+*.out.log
 *.tmp
 *.swp
 
+# Local experiment launch scripts
+/run_*.py
+/monitor_runs.py
+
 # Local experiment outputs
-runs/
+runs/**
+!runs/
+!runs/**/
+!runs/**/*.csv
 review_snapshots/
 tag_entropy/
 
@@ -59,3 +67,7 @@ CurBench/data/
 
 # Keep source + docs
 !CurBench/docs/**/*.md
+
+# Keep result tables trackable even when broad patterns are added later.
+!*.csv
+!**/*.csv

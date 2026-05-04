@@ -39,6 +39,11 @@ class GATConvOGB(GATConv):
         super().__init__(in_dim,out_dim, add_self_loops = False)
         self.bond_encoder = BondEncoder(emb_dim = out_dim)
 
+    def _project(self, x):
+        if getattr(self, 'lin_src', None) is not None:
+            return self.lin_src(x)
+        return self.lin(x)
+
     def forward(self, x, edge_index, edge_attr,
                 size = None, return_attention_weights=None):
         edge_embedding = self.bond_encoder(edge_attr)
@@ -50,16 +55,20 @@ class GATConvOGB(GATConv):
         alpha_dst = None
         if isinstance(x, torch.Tensor):
             assert x.dim() == 2, 'Static graphs not supported in `GATConv`.'
-            x_src = x_dst = self.lin_src(x).view(-1, H, C)
+            x_src = x_dst = self._project(x).view(-1, H, C)
             alpha_src = (x_src * self.att_src).sum(dim=-1)
             alpha_dst = (x_dst * self.att_dst).sum(dim=-1)
         else:
             x_src, x_dst = x[0], x[1]
             assert x[0].dim() == 2, 'Static graphs not supported in `GATConv`.'
-            x_src = self.lin_src(x_src).view(-1, H, C)
+            x_src = self._project(x_src).view(-1, H, C)
             alpha_src = (x_src * self.att_src).sum(dim=-1)
             if x_dst is not None:
-                x_dst = self.lin_dst(x_dst).view(-1, H, C)
+                if getattr(self, 'lin_dst', None) is not None:
+                    x_dst = self.lin_dst(x_dst)
+                else:
+                    x_dst = self._project(x_dst)
+                x_dst = x_dst.view(-1, H, C)
                 alpha_dst = (x_dst * self.att_dst).sum(dim=-1)
 
         assert x_src is not None
@@ -101,7 +110,9 @@ class GATConvOGB(GATConv):
             return out
 
     def main_para(self):
-        return [self.lin_src.weight]
+        if getattr(self, 'lin_src', None) is not None:
+            return [self.lin_src.weight]
+        return [self.lin.weight]
 
     def message(self, x_j, alpha_j, alpha_i, index, ptr, size_i, edge_attr):
         alpha = alpha_j if alpha_i is None else alpha_j + alpha_i
