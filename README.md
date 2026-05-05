@@ -10,6 +10,8 @@ needed for reporting.
 - `CurBench/curbench/algorithms/difficulty_curriculum.py` - difficulty-based
   curriculum implementation.
 - `CurBench/*_difficulty.csv` - graph difficulty score files.
+- `difficulty_score/` - difficulty CSV generation utility for computing
+  graph-level difficulty metrics (graphlet-based, clustering, diameter, entropy).
 - `runs*/**/*.csv` and top-level `*.csv` - experiment summaries, seed results,
   and movement traces.
 - `tools/` - plotting/regeneration utilities.
@@ -23,6 +25,59 @@ are local execution helpers and are intentionally ignored by Git.
 pip install -r CurBench/requirements.txt
 pip install -e CurBench
 ```
+
+## Difficulty Score Generation
+
+The `difficulty_score/` folder contains a utility for computing graph-level
+difficulty scores based on structural features.
+
+### Usage
+
+Generate difficulty scores for a dataset:
+
+```bash
+python difficulty_score/difficulty.py \
+  --dataset PROTEINS \
+  --output_csv CurBench/PROTEINS_difficulty.csv \
+  --normalization_scope train \
+  --fold_idx 0
+```
+
+### Supported Datasets
+
+- TU datasets: `MUTAG`, `NCI1`, `PROTEINS`, `DD`, `PTC_MR`
+- OGB graphs: `ogbg-molhiv`
+
+### Arguments
+
+- `--dataset`: Dataset name (required)
+- `--output_csv`: Output CSV file path (default: `logs/{dataset}_difficulty.csv`)
+- `--graphlet4_samples`: Random samples for 4-node graphlet estimation (default: 2000)
+- `--seed`: Random seed for sampling (default: 0)
+- `--formula`: Difficulty formula to use: `graphlet` or `weighted` (default: `weighted`)
+- `--alpha_clustering`: Weight for clustering term (default: 1.0)
+- `--beta_diameter`: Weight for diameter term (default: 0.15)
+- `--gamma_tag_entropy`: Weight for tag entropy term (default: 0.25)
+- `--normalization_scope`: `train` (fit on train split only) or `global` (fit on all graphs, default: `train`)
+- `--fold_idx`: For TU datasets with `--normalization_scope train`, the 10-fold cross-validation index [0-9]
+
+### Output CSV Columns
+
+The generated CSV includes:
+
+- `graph_index`: Graph identifier
+- `label`: Target label
+- `num_nodes`, `num_edges`: Graph size
+- `triangles`, `wedges`, `graphlets3`: 3-node graphlet counts
+- `estimated_graphlets4_connected`: Estimated 4-node graphlet count
+- `total_graphlets_est`: Total graphlet count
+- `avg_clustering`: Average clustering coefficient
+- `diameter_lcc`: Diameter of largest connected component
+- `tag_entropy_norm`: Normalized node attribute entropy
+- `difficulty_raw_graphlet`: Log-transformed graphlet count
+- `difficulty_raw_weighted`: Weighted difficulty score (graphlet + clustering + diameter + entropy)
+- `difficulty_raw`: Raw difficulty (selected by `--formula`)
+- `difficulty_0_1`: Min-max normalized difficulty [0, 1]
 
 ## Pacing Function
 
